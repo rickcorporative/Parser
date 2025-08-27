@@ -1,6 +1,7 @@
 package com.demo.pages.yourcontrol;
 
 import com.demo.core.base.PageTools;
+import com.demo.utils.Constants;
 import com.microsoft.playwright.Page;
 import io.qameta.allure.Step;
 
@@ -9,11 +10,12 @@ import java.util.stream.Collectors;
 
 public class CompanyPage extends PageTools {
     // Локаторы
-    private String contactLocator   = "//tr[th[normalize-space(text())='%s']]//td";
-    private String fullNameLocator  = "//td[@id='contractor-name']//div[1]";
+    private String contactLocator   = "(//tr[th[normalize-space(text())='%s']]//td)[1]";
+    private String fullNameLocator  = "(//tr[th[contains(text(), 'батькові фізичної особи')]]//td[@id='count-copy']//a)[1]";
     private String shortNameLocator = "//tr[th[normalize-space(text())='Скорочена назва']]//td//div[1]";
     private String edrpouLocator    = "//tr[th[normalize-space(text())='Код ЄДРПОУ']]//td//div[1]";
     private String managerField     = "//td[@id='file-managers']//a";
+
 
     // Стоп-слова для очистки менеджеров
     private static final Set<String> STOPWORDS = Set.of(
@@ -51,7 +53,7 @@ public class CompanyPage extends PageTools {
     @Step("Get manager name")
     public String getManagerName() {
         try {
-            if (!isFirstElementVisibleCheckEverySecond(managerField, 1)) {
+            if (!isFirstElementVisibleCheckEverySecond(managerField, Constants.SMALL_TIMEOUT)) {
                 return "Нет имени руководителя";
             }
             List<String> managers = cleanDistinct(getElementsText(managerField));
@@ -64,18 +66,16 @@ public class CompanyPage extends PageTools {
     @Step("Get company location")
     public String getCompanyLocation() {
         try {
-            if (isElementVisibleCheckEverySecond(contactLocator,1)) {
-                return norm(getElementInnerText(contactLocator));
-            } return "Нет локации";
+            return getElementInnerText(contactLocator, "Адреса:");
         } catch (Exception e) {
-            return "Нет локации";
+            return "";
         }
     }
 
     @Step("Get company short name")
     public String getCompanyShortName() {
         try {
-            if (isElementVisibleCheckEverySecond(shortNameLocator,1)) {
+            if (isElementVisibleCheckEverySecond(shortNameLocator,Constants.SMALL_TIMEOUT)) {
                 return norm(getElementInnerText(shortNameLocator));
             } return "Нет сокращенного имени";
         } catch (Exception e) {
@@ -86,18 +86,18 @@ public class CompanyPage extends PageTools {
     @Step("Get company full name")
     public String getCompanyFullName() {
         try {
-            if (isElementVisibleCheckEverySecond(fullNameLocator,1)) {
-                return norm(getElementInnerText(fullNameLocator));
-            } return "Нет полного имени";
+            if (isElementVisibleCheckEverySecond(fullNameLocator, Constants.SMALL_TIMEOUT)) {
+                return getElementInnerText(fullNameLocator);
+            } return "";
         } catch (Exception e) {
-            return "Нет полного имени";
+            return "";
         }
     }
 
     @Step("Get edrpou")
     public String getEdrpou() {
         try {
-            if (isElementVisibleCheckEverySecond(edrpouLocator,1)) {
+            if (isElementVisibleCheckEverySecond(edrpouLocator,Constants.SMALL_TIMEOUT)) {
                 return norm(getElementInnerText(edrpouLocator));
             } return "Без ЄДРПОУ";
         } catch (Exception e) {
@@ -108,7 +108,7 @@ public class CompanyPage extends PageTools {
     @Step("Get company phone(s)")
     public String getCompanyPhone() {
         try {
-            if (!isFirstElementVisibleCheckEverySecond(contactLocator, 1, "Телефон:")) {
+            if (!isFirstElementVisibleCheckEverySecond(contactLocator, Constants.SMALL_TIMEOUT, "Телефон:")) {
                 return "";
             }
 

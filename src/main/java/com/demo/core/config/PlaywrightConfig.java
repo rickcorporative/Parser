@@ -1,3 +1,4 @@
+// PlaywrightConfig.java
 package com.demo.core.config;
 
 import com.demo.core.logger.DefaultLogger;
@@ -22,8 +23,9 @@ public class PlaywrightConfig extends DefaultLogger {
 
     private static final double timeoutTime = Constants.TIMEOUT_BEFORE_FAIL * 1000;
 
-
     public static void createBrowserConfig() {
+        closeBrowser(); // Надежно закрыть перед созданием нового
+
         playwrightThreadLocal.set(Playwright.create());
         getBrowser();
         getContext();
@@ -92,27 +94,32 @@ public class PlaywrightConfig extends DefaultLogger {
     }
 
     public synchronized static void closeBrowser() {
-        boolean holdBrowserOpen = Boolean.parseBoolean(System.getProperty("holdBrowserOpen", "false")); //For debugging only
-        if (holdBrowserOpen) {
-            PlaywrightTools.sleep(Constants.BIG_TIMEOUT * 25); // Stop for 25*25 = 10~ minutes
+        try {
+            BrowserContext context = contextThreadLocal.get();
+            if (context != null) {
+                context.close();
+            }
+        } catch (Exception e) {
+            logStaticError("Failed to close context: " + e.getMessage());
+        } finally {
+            contextThreadLocal.remove();
         }
 
-        BrowserContext context = contextThreadLocal.get();
-        if (context != null) {
-            context.close();
-            contextThreadLocal.remove();
-
+        try {
             Browser browser = browserThreadLocal.get();
             if (browser != null) {
                 browser.close();
-                browserThreadLocal.remove();
             }
-
-            apiRequestThreadLocal.remove();
-            pageThreadLocal.remove();
-            scenarioNameThreadLocal.remove();
-            playwrightThreadLocal.remove();
+        } catch (Exception e) {
+            logStaticError("Failed to close browser: " + e.getMessage());
+        } finally {
+            browserThreadLocal.remove();
         }
+
+        playwrightThreadLocal.remove();
+        pageThreadLocal.remove();
+        apiRequestThreadLocal.remove();
+        scenarioNameThreadLocal.remove();
     }
 
     public static void setScenarioName(String name) {
@@ -123,3 +130,7 @@ public class PlaywrightConfig extends DefaultLogger {
         return scenarioNameThreadLocal.get();
     }
 }
+
+
+// Файл Hooks.java остается тем же — в нем уже вызывается PlaywrightConfig.createBrowserConfig() в @Before
+// и PlaywrightConfig.closeBrowser() в @After, что правильно.

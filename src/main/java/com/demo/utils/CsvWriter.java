@@ -31,7 +31,7 @@ public class CsvWriter implements Closeable {
 
         // Пиши заголовки только если файл новый или если явно попросили
         if (!fileExists || writeHeaders) {
-            writeRow("Full Name", "Short Name", "Manager", "Phones", "EDRPOU", "Location", "URL");
+            writeRow("Full Name", "Phones", "Location", "URL");
             flush();
         }
     }

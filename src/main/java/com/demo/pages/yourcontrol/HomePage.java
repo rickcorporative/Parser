@@ -15,6 +15,7 @@ import static com.demo.core.config.PlaywrightConfig.getPage;
 
 public class HomePage extends PageTools {
     protected SiteContext siteContext = new SiteContext(1,1);
+
     private String input = "//input[@id='q']";
     private String searchButton = "//button[@id='search-submit']";
     private String companyBlock = "//div[@class='search-item-block']";
@@ -69,8 +70,8 @@ public class HomePage extends PageTools {
                 if (currentUrl.contains("&page=")) {
                     nextUrl = currentUrl.replaceAll("&page=\\d+", "&page=" + pageNum);
                 } else {
-                    nextUrl = currentUrl + "/search/?country=1&q=" + query +
-                            (kved.isEmpty() ? "" : "&k%5B%5D=" + kved) + "&s%5B%5D=1&t=0&page=" + pageNum;
+                    nextUrl = currentUrl + "/search/?country=1&q=" + query + "&s%5B%5D=1" +
+                            (kved.isEmpty() ? "" : "&k%5B%5D=" + kved) + "&t=1&page=" + pageNum;
                 }
 
                 System.out.println("Navigating to: " + nextUrl);
@@ -113,14 +114,10 @@ public class HomePage extends PageTools {
                                         CompanyPage companyPage = new CompanyPage(newPage);
 
                                         String fullName = companyPage.getCompanyFullName();
-                                        String shortName = companyPage.getCompanyShortName();
-                                        String erdpou = companyPage.getEdrpou();
                                         String location = companyPage.getCompanyLocation();
-                                        String managerName = companyPage.getManagerName();
                                         String phones = companyPage.getCompanyPhone();
 
-                                        csv.writeRow(fullName, shortName, managerName,
-                                                phones, erdpou, location, href);
+                                        csv.writeRow(fullName, phones, location, href);
                                         csv.flush();
 
                                         newPage.close();
